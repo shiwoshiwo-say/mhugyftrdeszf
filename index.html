@@ -1,0 +1,1801 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Debt Tracker</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f5f7fb;
+      color: #172033;
+    }
+
+    /* =========================
+       HEADER
+    ========================= */
+
+    .header {
+      background: #172033;
+      color: white;
+      padding: 25px 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .header h1 {
+      font-size: 28px;
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      color: #b8c0d1;
+    }
+
+    .add-btn {
+      background: #22c55e;
+      color: white;
+      padding: 13px 20px;
+      border-radius: 9px;
+      font-weight: bold;
+      font-size: 14px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .add-btn:hover {
+      background: #16a34a;
+    }
+
+    /* =========================
+       CONTAINER
+    ========================= */
+
+    .container {
+      width: 90%;
+      max-width: 1400px;
+      margin: 30px auto;
+    }
+
+    /* =========================
+       SUMMARY
+    ========================= */
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-bottom: 25px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 3px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .card span {
+      color: #6b7280;
+      font-size: 14px;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .card strong {
+      font-size: 25px;
+    }
+
+    /* =========================
+       TOOLBAR
+    ========================= */
+
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .toolbar input,
+    .toolbar select {
+      background: white;
+      border: 1px solid #dce1ea;
+      padding: 13px;
+      border-radius: 9px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .toolbar input {
+      flex: 1;
+    }
+
+    .toolbar select {
+      width: 200px;
+    }
+
+    /* =========================
+       TABLE
+    ========================= */
+
+    .table-card {
+      background: white;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 3px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .table-header {
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #edf0f5;
+    }
+
+    .table-header h2 {
+      font-size: 19px;
+    }
+
+    .table-header span {
+      color: #6b7280;
+      font-size: 13px;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      background: #f8fafc;
+      color: #64748b;
+      font-size: 12px;
+      text-align: left;
+      padding: 14px;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 16px 14px;
+      border-top: 1px solid #edf0f5;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .name {
+      font-weight: bold;
+    }
+
+    .amount {
+      font-weight: bold;
+    }
+
+    .remaining {
+      color: #dc2626;
+      font-weight: bold;
+    }
+
+    /* =========================
+       STATUS
+    ========================= */
+
+    .status {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .status.paid {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .status.partial {
+      background: #fef3c7;
+      color: #a16207;
+    }
+
+    .status.unpaid {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .status.overdue {
+      background: #7f1d1d;
+      color: white;
+    }
+
+    /* =========================
+       ACTION BUTTONS
+    ========================= */
+
+    .actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .action-btn {
+      padding: 7px 9px;
+      border-radius: 7px;
+      font-size: 12px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .pay-btn {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .edit-btn {
+      background: #e0e7ff;
+      color: #4338ca;
+    }
+
+    .delete-btn {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    .action-btn:hover {
+      opacity: 0.75;
+    }
+
+    /* =========================
+       EMPTY STATE
+    ========================= */
+
+    .empty {
+      text-align: center;
+      padding: 60px 20px;
+      color: #64748b;
+    }
+
+    .empty div {
+      font-size: 45px;
+      margin-bottom: 12px;
+    }
+
+    .empty h3 {
+      color: #172033;
+      margin-bottom: 5px;
+    }
+
+    /* =========================
+       MODAL
+    ========================= */
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .modal.show {
+      display: flex;
+    }
+
+    .modal-box {
+      background: white;
+      width: 100%;
+      max-width: 500px;
+      border-radius: 15px;
+      padding: 25px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-box.small {
+      max-width: 400px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .modal-header h2 {
+      font-size: 20px;
+    }
+
+    .modal-header button {
+      background: #f1f5f9;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 22px;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* =========================
+       FORM
+    ========================= */
+
+    label {
+      display: block;
+      margin: 14px 0 7px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #475569;
+    }
+
+    .modal input,
+    .modal textarea {
+      width: 100%;
+      border: 1px solid #dce1ea;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 14px;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .modal input:focus,
+    .modal textarea:focus {
+      border-color: #6366f1;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .cancel-btn,
+    .save-btn {
+      padding: 11px 17px;
+      border-radius: 8px;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+    }
+
+    .cancel-btn {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .save-btn {
+      background: #4f46e5;
+      color: white;
+    }
+
+    /* =========================
+       TOAST
+    ========================= */
+
+    .toast {
+      position: fixed;
+      bottom: 25px;
+      right: 25px;
+      background: #172033;
+      color: white;
+      padding: 14px 20px;
+      border-radius: 9px;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: 0.3s;
+      pointer-events: none;
+      z-index: 2000;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =========================
+       MOBILE
+    ========================= */
+
+    @media (max-width: 900px) {
+
+      .summary {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .add-btn {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 600px) {
+
+      .container {
+        width: 94%;
+        margin: 20px auto;
+      }
+
+      .summary {
+        grid-template-columns: 1fr;
+      }
+
+      .toolbar {
+        flex-direction: column;
+      }
+
+      .toolbar select {
+        width: 100%;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .header h1 {
+        font-size: 23px;
+      }
+
+      .header p {
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- =========================
+       HEADER
+  ========================= -->
+
+  <header class="header">
+
+    <div>
+      <h1>💸 Debt Tracker</h1>
+
+      <p>
+        An easy way to track and collect your loans.
+      </p>
+    </div>
+
+    <button class="add-btn" onclick="openModal()">
+      + Add Debt
+    </button>
+
+  </header>
+
+
+  <main class="container">
+
+    <!-- =========================
+         SUMMARY
+    ========================= -->
+
+    <section class="summary">
+
+      <div class="card">
+        <span>Total Debt</span>
+        <strong id="totalDebt">₱0.00</strong>
+      </div>
+
+      <div class="card">
+        <span>Total Paid</span>
+        <strong id="totalPaid">₱0.00</strong>
+      </div>
+
+      <div class="card">
+        <span>Remaining Balance</span>
+        <strong id="totalRemaining">₱0.00</strong>
+      </div>
+
+      <div class="card">
+        <span>People Who Owe</span>
+        <strong id="totalPeople">0</strong>
+      </div>
+
+    </section>
+
+
+    <!-- =========================
+         SEARCH & FILTER
+    ========================= -->
+
+    <section class="toolbar">
+
+      <input
+        type="text"
+        id="searchInput"
+        placeholder="🔎 Search by name..."
+        oninput="renderDebts()"
+      >
+
+      <select
+        id="filterStatus"
+        onchange="renderDebts()"
+      >
+        <option value="all">All</option>
+        <option value="unpaid">Unpaid</option>
+        <option value="partial">Partially Paid</option>
+        <option value="paid">Paid</option>
+        <option value="overdue">Overdue</option>
+      </select>
+
+    </section>
+
+
+    <!-- =========================
+         TABLE
+    ========================= -->
+
+    <section class="table-card">
+
+      <div class="table-header">
+
+        <h2>Debt List</h2>
+
+        <span id="debtCount">
+          0 records
+        </span>
+
+      </div>
+
+
+      <div class="table-wrapper">
+
+        <table>
+
+          <thead>
+
+            <tr>
+              <th>Name</th>
+              <th>Contact</th>
+              <th>Amount</th>
+              <th>Paid</th>
+              <th>Remaining</th>
+              <th>Due Date</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+
+          </thead>
+
+          <tbody id="debtTable">
+          </tbody>
+
+        </table>
+
+      </div>
+
+
+      <div id="emptyState" class="empty">
+
+        <div>📭</div>
+
+        <h3>No records yet</h3>
+
+        <p>
+          Add someone who owes you money to get started.
+        </p>
+
+      </div>
+
+    </section>
+
+  </main>
+
+
+  <!-- =========================
+       ADD / EDIT MODAL
+  ========================= -->
+
+  <div class="modal" id="debtModal">
+
+    <div class="modal-box">
+
+      <div class="modal-header">
+
+        <h2 id="modalTitle">
+          Add Debt
+        </h2>
+
+        <button onclick="closeModal()">
+          ×
+        </button>
+
+      </div>
+
+
+      <form id="debtForm">
+
+        <input
+          type="hidden"
+          id="debtId"
+        >
+
+
+        <label>
+          Name
+        </label>
+
+        <input
+          type="text"
+          id="name"
+          placeholder="Hal. Juan Dela Cruz"
+          required
+        >
+
+
+        <label>
+          Contact Number
+        </label>
+
+        <input
+          type="tel"
+          id="contact"
+          placeholder="09XXXXXXXXX"
+        >
+
+
+        <div class="form-row">
+
+          <div>
+
+            <label>
+              Debt Amount
+            </label>
+
+            <input
+              type="number"
+              id="amount"
+              min="0"
+              step="0.01"
+              placeholder="0.00"
+              required
+            >
+
+          </div>
+
+
+          <div>
+
+            <label>
+              Paid Amount
+            </label>
+
+            <input
+              type="number"
+              id="paid"
+              min="0"
+              step="0.01"
+              value="0"
+            >
+
+          </div>
+
+        </div>
+
+
+        <label>
+          Due Date
+        </label>
+
+        <input
+          type="date"
+          id="dueDate"
+          required
+        >
+
+
+        <label>
+          Notes
+        </label>
+
+        <textarea
+          id="notes"
+          rows="3"
+          placeholder="E.g., Payment due every 15th..."
+        ></textarea>
+
+
+        <div class="modal-actions">
+
+          <button
+            type="button"
+            class="cancel-btn"
+            onclick="closeModal()"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            class="save-btn"
+          >
+            💾 Save
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+
+  <!-- =========================
+       PAYMENT MODAL
+  ========================= -->
+
+  <div class="modal" id="paymentModal">
+
+    <div class="modal-box small">
+
+      <div class="modal-header">
+
+        <h2>
+          Record Payment
+        </h2>
+
+        <button onclick="closePaymentModal()">
+          ×
+        </button>
+
+      </div>
+
+
+      <p id="paymentPerson"></p>
+
+
+      <label>
+        Payment Amount
+      </label>
+
+      <input
+        type="number"
+        id="paymentAmount"
+        min="0"
+        step="0.01"
+        placeholder="₱0.00"
+      >
+
+
+      <div class="modal-actions">
+
+        <button
+          type="button"
+          class="cancel-btn"
+          onclick="closePaymentModal()"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          class="save-btn"
+          onclick="savePayment()"
+        >
+          💰 Record Payment
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- =========================
+       TOAST
+  ========================= -->
+
+  <div
+    id="toast"
+    class="toast"
+  ></div>
+
+
+  <!-- =========================
+       JAVASCRIPT
+  ========================= -->
+
+  <script>
+
+    let debts =
+      JSON.parse(localStorage.getItem("debts")) || [];
+
+    let currentPaymentId = null;
+
+
+    /* =========================
+       SAVE DATA
+    ========================= */
+
+    function saveData() {
+
+      localStorage.setItem(
+        "debts",
+        JSON.stringify(debts)
+      );
+
+    }
+
+
+    /* =========================
+       OPEN ADD / EDIT MODAL
+    ========================= */
+
+    function openModal(id = null) {
+
+      const modal =
+        document.getElementById("debtModal");
+
+      const form =
+        document.getElementById("debtForm");
+
+      form.reset();
+
+      document.getElementById("debtId").value = "";
+
+      document.getElementById("modalTitle").textContent =
+        id
+          ? "Edit Debt"
+          : "Add Debt";
+
+
+      if (id) {
+
+        const debt =
+          debts.find(d => d.id === id);
+
+        if (!debt) return;
+
+
+        document.getElementById("debtId").value =
+          debt.id;
+
+        document.getElementById("name").value =
+          debt.name;
+
+        document.getElementById("contact").value =
+          debt.contact;
+
+        document.getElementById("amount").value =
+          debt.amount;
+
+        document.getElementById("paid").value =
+          debt.paid;
+
+        document.getElementById("dueDate").value =
+          debt.dueDate;
+
+        document.getElementById("notes").value =
+          debt.notes || "";
+
+      }
+
+
+      modal.classList.add("show");
+
+    }
+
+
+    /* =========================
+       CLOSE ADD / EDIT MODAL
+    ========================= */
+
+    function closeModal() {
+
+      document
+        .getElementById("debtModal")
+        .classList.remove("show");
+
+    }
+
+
+    /* =========================
+       ADD / EDIT DEBT
+    ========================= */
+
+    document
+      .getElementById("debtForm")
+      .addEventListener("submit", function(e) {
+
+        e.preventDefault();
+
+
+        const id =
+          document.getElementById("debtId").value;
+
+
+        const name =
+          document
+            .getElementById("name")
+            .value
+            .trim();
+
+
+        const contact =
+          document
+            .getElementById("contact")
+            .value
+            .trim();
+
+
+        const amount =
+          Number(
+            document
+              .getElementById("amount")
+              .value
+          );
+
+
+        const paid =
+          Number(
+            document
+              .getElementById("paid")
+              .value
+          );
+
+
+        const dueDate =
+          document
+            .getElementById("dueDate")
+            .value;
+
+
+        const notes =
+          document
+            .getElementById("notes")
+            .value
+            .trim();
+
+
+        if (paid > amount) {
+
+          showToast(
+            "Payment cannot be higher than the debt."
+          );
+
+          return;
+
+        }
+
+
+        if (id) {
+
+          const index =
+            debts.findIndex(
+              d => d.id === id
+            );
+
+
+          if (index !== -1) {
+
+            debts[index] = {
+
+              ...debts[index],
+
+              name,
+              contact,
+              amount,
+              paid,
+              dueDate,
+              notes
+
+            };
+
+          }
+
+
+          showToast(
+            "Record updated."
+          );
+
+        }
+
+        else {
+
+          debts.push({
+
+            id:
+              Date.now().toString(),
+
+            name,
+
+            contact,
+
+            amount,
+
+            paid,
+
+            dueDate,
+
+            notes,
+
+            createdAt:
+              new Date().toISOString()
+
+          });
+
+
+          showToast(
+            "New debt added."
+          );
+
+        }
+
+
+        saveData();
+
+        renderDebts();
+
+        closeModal();
+
+      });
+
+
+    /* =========================
+       PAYMENT MODAL
+    ========================= */
+
+    function openPaymentModal(id) {
+
+      const debt =
+        debts.find(d => d.id === id);
+
+      if (!debt) return;
+
+
+      currentPaymentId = id;
+
+
+      const remaining =
+        debt.amount - debt.paid;
+
+
+      document
+        .getElementById("paymentPerson")
+        .innerHTML =
+
+        `<strong>
+          ${escapeHTML(debt.name)}
+        </strong>
+        <br>
+        Remaining:
+        <strong>
+          ${formatMoney(remaining)}
+        </strong>`;
+
+
+      document
+        .getElementById("paymentAmount")
+        .value = "";
+
+
+      document
+        .getElementById("paymentModal")
+        .classList.add("show");
+
+    }
+
+
+    function closePaymentModal() {
+
+      currentPaymentId = null;
+
+      document
+        .getElementById("paymentModal")
+        .classList.remove("show");
+
+    }
+
+
+    /* =========================
+       SAVE PAYMENT
+    ========================= */
+
+    function savePayment() {
+
+      const amount =
+        Number(
+          document
+            .getElementById("paymentAmount")
+            .value
+        );
+
+
+      if (!amount || amount <= 0) {
+
+        showToast(
+          "Enter a valid amount."
+        );
+
+        return;
+
+      }
+
+
+      const debt =
+        debts.find(
+          d => d.id === currentPaymentId
+        );
+
+
+      if (!debt) return;
+
+
+      const remaining =
+        debt.amount - debt.paid;
+
+
+      if (amount > remaining) {
+
+        showToast(
+          "Payment cannot be higher than the remaining debt."
+        );
+
+        return;
+
+      }
+
+
+      debt.paid += amount;
+
+
+      saveData();
+
+      renderDebts();
+
+      closePaymentModal();
+
+
+      showToast(
+        "Payment recorded."
+      );
+
+    }
+
+
+    /* =========================
+       DELETE DEBT
+    ========================= */
+
+    function deleteDebt(id) {
+
+      const debt =
+        debts.find(d => d.id === id);
+
+
+      if (!debt) return;
+
+
+      const confirmDelete =
+        confirm(
+          `Are you sure you want to delete ${debt.name}?`
+        );
+
+
+      if (!confirmDelete) return;
+
+
+      debts =
+        debts.filter(
+          d => d.id !== id
+        );
+
+
+      saveData();
+
+      renderDebts();
+
+
+      showToast(
+        "Record deleted."
+      );
+
+    }
+
+
+    /* =========================
+       GET STATUS
+    ========================= */
+
+    function getStatus(debt) {
+
+      const remaining =
+        debt.amount - debt.paid;
+
+
+      if (remaining <= 0) {
+
+        return {
+
+          text: "Paid",
+
+          class: "paid"
+
+        };
+
+      }
+
+
+      const today =
+        new Date();
+
+
+      today.setHours(
+        0,
+        0,
+        0,
+        0
+      );
+
+
+      const due =
+        new Date(
+          debt.dueDate + "T00:00:00"
+        );
+
+
+      if (due < today) {
+
+        return {
+
+          text: "Overdue",
+
+          class: "overdue"
+
+        };
+
+      }
+
+
+      if (debt.paid > 0) {
+
+        return {
+
+          text: "Partially Paid",
+
+          class: "partial"
+
+        };
+
+      }
+
+
+      return {
+
+        text: "Unpaid",
+
+        class: "unpaid"
+
+      };
+
+    }
+
+
+    /* =========================
+       RENDER DEBTS
+    ========================= */
+
+    function renderDebts() {
+
+      const table =
+        document.getElementById(
+          "debtTable"
+        );
+
+
+      const search =
+        document
+          .getElementById("searchInput")
+          .value
+          .toLowerCase()
+          .trim();
+
+
+      const filter =
+        document
+          .getElementById("filterStatus")
+          .value;
+
+
+      let filtered =
+        debts.filter(debt => {
+
+          const matchesSearch =
+
+            debt.name
+              .toLowerCase()
+              .includes(search)
+
+            ||
+
+            debt.contact
+              .toLowerCase()
+              .includes(search);
+
+
+          if (!matchesSearch)
+            return false;
+
+
+          const status =
+            getStatus(debt);
+
+
+          if (filter === "all")
+            return true;
+
+
+          if (filter === "paid") {
+
+            return status.class === "paid";
+
+          }
+
+
+          if (filter === "partial") {
+
+            return status.class === "partial";
+
+          }
+
+
+          if (filter === "unpaid") {
+
+            return status.class === "unpaid";
+
+          }
+
+
+          if (filter === "overdue") {
+
+            return status.class === "overdue";
+
+          }
+
+
+          return true;
+
+        });
+
+
+      table.innerHTML = "";
+
+
+      filtered.forEach(debt => {
+
+        const status =
+          getStatus(debt);
+
+
+        const remaining =
+          Math.max(
+            0,
+            debt.amount - debt.paid
+          );
+
+
+        const row =
+          document.createElement("tr");
+
+
+        row.innerHTML = `
+
+          <td>
+
+            <div class="name">
+              ${escapeHTML(debt.name)}
+            </div>
+
+            ${
+              debt.notes
+
+              ?
+
+              `<small>
+                ${escapeHTML(debt.notes)}
+              </small>`
+
+              :
+
+              ""
+            }
+
+          </td>
+
+
+          <td>
+            ${escapeHTML(
+              debt.contact || "-"
+            )}
+          </td>
+
+
+          <td class="amount">
+            ${formatMoney(
+              debt.amount
+            )}
+          </td>
+
+
+          <td>
+            ${formatMoney(
+              debt.paid
+            )}
+          </td>
+
+
+          <td class="remaining">
+            ${formatMoney(
+              remaining
+            )}
+          </td>
+
+
+          <td>
+            ${formatDate(
+              debt.dueDate
+            )}
+          </td>
+
+
+          <td>
+
+            <span
+              class="status ${status.class}"
+            >
+              ${status.text}
+            </span>
+
+          </td>
+
+
+          <td>
+
+            <div class="actions">
+
+              ${
+                remaining > 0
+
+                ?
+
+                `
+
+                <button
+
+                  class="action-btn pay-btn"
+
+                  onclick="
+                    openPaymentModal(
+                      '${debt.id}'
+                    )
+                  "
+
+                >
+
+                  💰 Pay
+
+                </button>
+
+                `
+
+                :
+
+                ""
+              }
+
+
+              <button
+
+                class="action-btn edit-btn"
+
+                onclick="
+                  openModal(
+                    '${debt.id}'
+                  )
+                "
+
+              >
+
+                ✏️
+
+              </button>
+
+
+              <button
+
+                class="action-btn delete-btn"
+
+                onclick="
+                  deleteDebt(
+                    '${debt.id}'
+                  )
+                "
+
+              >
+
+                🗑️
+
+              </button>
+
+            </div>
+
+          </td>
+
+        `;
+
+
+        table.appendChild(row);
+
+      });
+
+
+      document
+        .getElementById("debtCount")
+        .textContent =
+
+        `${filtered.length}
+        record${filtered.length !== 1
+          ? "s"
+          : ""}`;
+
+
+      document
+        .getElementById("emptyState")
+        .style.display =
+
+        filtered.length === 0
+          ? "block"
+          : "none";
+
+
+      updateSummary();
+
+    }
+
+
+    /* =========================
+       SUMMARY
+    ========================= */
+
+    function updateSummary() {
+
+      const totalDebt =
+        debts.reduce(
+          (sum, debt) =>
+            sum + Number(debt.amount),
+          0
+        );
+
+
+      const totalPaid =
+        debts.reduce(
+          (sum, debt) =>
+            sum + Number(debt.paid),
+          0
+        );
+
+
+      const totalRemaining =
+        debts.reduce(
+          (sum, debt) =>
+
+            sum +
+            Math.max(
+              0,
+              debt.amount - debt.paid
+            ),
+
+          0
+        );
+
+
+      document
+        .getElementById("totalDebt")
+        .textContent =
+        formatMoney(totalDebt);
+
+
+      document
+        .getElementById("totalPaid")
+        .textContent =
+        formatMoney(totalPaid);
+
+
+      document
+        .getElementById("totalRemaining")
+        .textContent =
+        formatMoney(totalRemaining);
+
+
+      document
+        .getElementById("totalPeople")
+        .textContent =
+        debts.length;
+
+    }
+
+
+    /* =========================
+       FORMAT MONEY
+    ========================= */
+
+    function formatMoney(value) {
+
+      return new Intl.NumberFormat(
+        "en-PH",
+        {
+
+          style: "currency",
+
+          currency: "PHP"
+
+        }
+
+      ).format(value);
+
+    }
+
+
+    /* =========================
+       FORMAT DATE
+    ========================= */
+
+    function formatDate(date) {
+
+      if (!date)
+        return "-";
+
+
+      const d =
+        new Date(
+          date + "T00:00:00"
+        );
+
+
+      return d.toLocaleDateString(
+        "en-PH",
+        {
+
+          year: "numeric",
+
+          month: "short",
+
+          day: "numeric"
+
+        }
+      );
+
+    }
+
+
+    /* =========================
+       SECURITY
+    ========================= */
+
+    function escapeHTML(text) {
+
+      const div =
+        document.createElement("div");
+
+
+      div.textContent = text;
+
+
+      return div.innerHTML;
+
+    }
+
+
+    /* =========================
+       TOAST
+    ========================= */
+
+    function showToast(message) {
+
+      const toast =
+        document.getElementById(
+          "toast"
+        );
+
+
+      toast.textContent =
+        message;
+
+
+      toast.classList.add(
+        "show"
+      );
+
+
+      setTimeout(() => {
+
+        toast.classList.remove(
+          "show"
+        );
+
+      }, 2500);
+
+    }
+
+
+    /* =========================
+       CLOSE MODALS OUTSIDE
+    ========================= */
+
+    window.addEventListener(
+      "click",
+      function(e) {
+
+        const debtModal =
+          document.getElementById(
+            "debtModal"
+          );
+
+
+        const paymentModal =
+          document.getElementById(
+            "paymentModal"
+          );
+
+
+        if (e.target === debtModal) {
+
+          closeModal();
+
+        }
+
+
+        if (e.target === paymentModal) {
+
+          closePaymentModal();
+
+        }
+
+      }
+    );
+
+
+    /* =========================
+       INITIAL LOAD
+    ========================= */
+
+    renderDebts();
+
+  </script>
+
+</body>
+</html>
+```
